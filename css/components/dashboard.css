@@ -432,3 +432,67 @@ header p { font-size: var(--fs-sm); margin-top: 0; }
 .btn-fatura:focus-visible { outline: none; box-shadow: var(--ring); }
 .btn-fatura.paga { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
 .fatura-paga dd:first-of-type { color: var(--success); }
+
+/* ======================================
+   DEMAIS PÁGINAS — mesmo padrão da Visão Geral
+====================================== */
+.page-cabecalho h2 { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.page-cabecalho h2 i { color: var(--primary); margin-right: var(--space-2); font-size: .85em; }
+.page-cabecalho p { margin: var(--space-1) 0 0; color: var(--gray); font-size: var(--fs-sm); }
+
+.page:not(#page-visao-geral) { display: grid; gap: var(--space-4); align-items: start; grid-template-columns: minmax(0, 1fr); }
+.page:not(#page-visao-geral) > .card,
+.page:not(#page-visao-geral) > div.card {
+    margin: 0 !important;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elev-1);
+}
+.page:not(#page-visao-geral) > .card:hover,
+.page:not(#page-visao-geral) .card:hover { transform: none !important; box-shadow: var(--elev-1) !important; border-color: var(--border) !important; }
+.page:not(#page-visao-geral) > .card:not(:hover) { opacity: 1 !important; filter: none !important; }
+.page:not(#page-visao-geral) .card::after { display: none; }
+.page:not(#page-visao-geral) .card h3 { font-size: var(--fs-md); margin-bottom: var(--space-3); }
+.page:not(#page-visao-geral) #containerListas { display: grid; gap: var(--space-4); }
+.page:not(#page-visao-geral) #containerListas > .card { margin: 0 !important; }
+
+@media (min-width: 1000px) {
+    #page-entradas.page, #page-compras.page, #page-gastos.page, #page-cartoes.page, #page-investimentos.page, #page-metas.page {
+        grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    }
+    .page-cabecalho { grid-column: 1 / -1; }
+    #page-entradas.page > .card:nth-child(4) { grid-column: 2; grid-row: 2 / span 2; }
+}
+
+/* ---------- Botão "pago" (só registra, não mexe no saldo) ---------- */
+.btn-pago {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--gray);
+    font: 600 var(--fs-xs) var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .2s, color .2s, border-color .2s, background-color .2s;
+}
+.btn-pago:hover { color: var(--text); border-color: var(--primary); }
+.btn-pago:active { transform: scale(.96); }
+.btn-pago:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn-pago.ativo { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.item-pago .info > span:first-child { opacity: .7; }
+
+/* itens de lista nas páginas: ações quebram linha em telas estreitas */
+.page:not(#page-visao-geral) .item-linha { flex-wrap: wrap; gap: var(--space-3); }
+
+.campo-rotulo { width: 100%; margin-bottom: calc(var(--space-2) * -1); color: var(--gray); font-size: var(--fs-xs); font-weight: 600; }
+@media (min-width: 1000px) {
+    #page-entradas .form-gasto input:not([type="checkbox"]),
+    #page-gastos .form-gasto input:not([type="checkbox"]), #page-gastos .form-gasto select,
+    #page-cartoes .form-gasto input, #page-investimentos .form-gasto input:not([type="checkbox"]),
+    #page-metas .form-gasto input, #page-compras .form-gasto input { min-width: 100%; }
+}

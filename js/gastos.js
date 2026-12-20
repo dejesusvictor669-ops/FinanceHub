@@ -24,7 +24,8 @@ async function renderizarGastos() {
 
         const info = document.createElement("small");
         info.style.color = "var(--gray)";
-        info.textContent = `${gasto.categoria} • ${formatarData(gasto.data)}${gasto.recorrente ? " • Recorrente" : ""}`;
+        info.textContent = `${gasto.categoria} • ${formatarData(gasto.data)}${gasto.recorrente ? " • Recorrente" : ""}${gasto.pago ? " • Pago" : ""}`;
+        if (gasto.pago) item.classList.add("item-pago");
 
         const infoDiv = document.createElement("div");
         infoDiv.className = "info";
@@ -33,6 +34,16 @@ async function renderizarGastos() {
 
         const valor = document.createElement("strong");
         valor.textContent = formatarMoeda(gasto.valor);
+
+        const botaoPago = document.createElement("button");
+        botaoPago.type = "button";
+        botaoPago.className = "btn-pago" + (gasto.pago ? " ativo" : "");
+        botaoPago.title = gasto.pago ? "Desfazer pagamento" : "Marcar como pago (não altera o saldo)";
+        botaoPago.setAttribute("aria-pressed", gasto.pago ? "true" : "false");
+        botaoPago.innerHTML = gasto.pago
+            ? `<i class="fa-solid fa-circle-check"></i> Pago`
+            : `<i class="fa-regular fa-circle-check"></i> Marcar pago`;
+        botaoPago.addEventListener("click", () => alternarGastoPago(gasto.id));
 
         const botaoEditar = document.createElement("button");
         botaoEditar.type = "button";
@@ -51,6 +62,7 @@ async function renderizarGastos() {
         const acoes = document.createElement("div");
         acoes.style.cssText = "display:flex;align-items:center;gap:10px;";
         acoes.appendChild(valor);
+        acoes.appendChild(botaoPago);
         acoes.appendChild(botaoEditar);
         acoes.appendChild(botaoExcluir);
 
@@ -58,6 +70,18 @@ async function renderizarGastos() {
         item.appendChild(acoes);
         lista.appendChild(item);
     });
+}
+
+// Só registra que o gasto foi pago: o saldo não muda.
+async function alternarGastoPago(id) {
+    const dados = await carregarDados();
+    const gasto = dados.gastos.find((g) => g.id === id);
+    if (!gasto) return;
+    gasto.pago = !gasto.pago;
+    const ok = await salvarDados(dados);
+    if (!ok) { toastErro("Não consegui salvar. Tente de novo."); return; }
+    await renderizarGastos();
+    toastSucesso(gasto.pago ? "Gasto marcado como pago!" : "Pagamento desfeito.");
 }
 
 function iniciarEdicaoGasto(gasto) {

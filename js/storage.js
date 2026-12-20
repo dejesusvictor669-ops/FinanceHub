@@ -32,7 +32,8 @@ function validarDados(dados) {
         valor: Math.abs(Number(g.valor) || 0),
         categoria: sanitizarTexto(g.categoria, 50).toLowerCase(),
         data: validarData(g.data),
-        recorrente: Boolean(g.recorrente)
+        recorrente: Boolean(g.recorrente),
+        pago: Boolean(g.pago)
     }));
 
     if (!Array.isArray(dados.perfis) || dados.perfis.length === 0) {

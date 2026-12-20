@@ -35,6 +35,21 @@ async function renderizarCartoes() {
         const valor = document.createElement("strong");
         valor.textContent = formatarMoeda(compra.valor);
 
+        const mesAtual = hojeISO().slice(0, 7);
+        const paga = (compra.pagos || []).includes(mesAtual);
+        if (parcelas.parcelasRestantes > 0) {
+            if (paga) item.classList.add("item-pago");
+        }
+        const botaoPago = document.createElement("button");
+        botaoPago.type = "button";
+        botaoPago.className = "btn-pago" + (paga ? " ativo" : "");
+        botaoPago.title = paga ? "Desfazer pagamento" : "Marcar parcela do mês como paga (não altera o saldo)";
+        botaoPago.setAttribute("aria-pressed", paga ? "true" : "false");
+        botaoPago.innerHTML = paga
+            ? `<i class="fa-solid fa-circle-check"></i> Parcela paga`
+            : `<i class="fa-regular fa-circle-check"></i> Marcar paga`;
+        botaoPago.addEventListener("click", () => alternarParcelaPaga(compra.id));
+
         const botaoEditar = document.createElement("button");
         botaoEditar.type = "button";
         botaoEditar.className = "acao-btn editar";
@@ -54,6 +69,7 @@ async function renderizarCartoes() {
         const acoes = document.createElement("div");
         acoes.style.cssText = "display:flex;align-items:center;gap:10px;";
         acoes.appendChild(valor);
+        if (parcelas.parcelasRestantes > 0) acoes.appendChild(botaoPago);
         acoes.appendChild(botaoEditar);
         acoes.appendChild(botaoExcluir);
 
@@ -61,6 +77,23 @@ async function renderizarCartoes() {
         item.appendChild(acoes);
         lista.appendChild(item);
     });
+}
+
+// Só registra o pagamento da parcela do mês: o saldo não muda.
+async function alternarParcelaPaga(id) {
+    const dados = await carregarDados();
+    const compra = dados.cartoes.find((c) => c.id === id);
+    if (!compra) return;
+    const mesAtual = hojeISO().slice(0, 7);
+    const lista = new Set(compra.pagos || []);
+    const desfez = lista.has(mesAtual);
+    if (desfez) lista.delete(mesAtual); else lista.add(mesAtual);
+    compra.pagos = [...lista];
+    const ok = await salvarDados(dados);
+    if (!ok) { toastErro("Não consegui salvar. Tente de novo."); return; }
+    await renderizarCartoes();
+    await renderizarDashboard();
+    toastSucesso(desfez ? "Pagamento desfeito." : "Parcela marcada como paga!");
 }
 
 function iniciarEdicaoCartao(compra) {

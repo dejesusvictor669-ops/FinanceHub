@@ -274,14 +274,18 @@
 
             <!-- ENTRADAS -->
             <section class="page hidden" id="page-entradas">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-arrow-right-to-bracket"></i> Entradas</h2><p>Salário, orçamento de lazer, meta de reserva e rendas extras.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h2>Entradas e planejamento</h2>
                     <p style="color:var(--gray);font-size:13px;margin-top:5px;margin-bottom:15px;">
                         Cadastre sua renda principal e ajuste os valores que orientam o seu orçamento.
                     </p>
                     <form id="formConfig" class="form-gasto">
+                        <label class="campo-rotulo" for="configSalario">Salário / renda mensal (R$)</label>
                         <input type="number" id="configSalario" placeholder="Salário / renda mensal (R$)" step="0.01">
+                        <label class="campo-rotulo" for="configLazer">Orçamento de lazer (R$)</label>
                         <input type="number" id="configLazer" placeholder="Orçamento de lazer (R$)" step="0.01">
+                        <label class="campo-rotulo" for="configMetaReserva">Meta de reserva (R$)</label>
                         <input type="number" id="configMetaReserva" placeholder="Meta de reserva (R$)" step="0.01">
                         <button type="submit" class="btn">Salvar configurações</button>
                     </form>
@@ -308,6 +312,7 @@
 
             <!-- LISTA DE COMPRAS -->
             <section class="page hidden" id="page-compras">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-cart-shopping"></i> Lista de compras</h2><p>Monte listas e marque o que já comprou.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h3>Nova lista de compras</h3>
                     <form id="formNovaLista" class="form-gasto">
@@ -320,6 +325,7 @@
 
             <!-- GASTOS -->
             <section class="page hidden" id="page-gastos">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-money-bill-wave"></i> Gastos</h2><p>Lance seus gastos e marque o que já foi pago.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h3>Novo gasto</h3>
                     <form id="formGasto" class="form-gasto">
@@ -352,6 +358,7 @@
 
             <!-- CARTÕES -->
             <section class="page hidden" id="page-cartoes">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-credit-card"></i> Cartões</h2><p>Compras parceladas; a parcela do mês já sai do saldo.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h3>Nova compra no cartão</h3>
                     <form id="formCartao" class="form-gasto">
@@ -377,6 +384,7 @@
 
             <!-- INVESTIMENTOS -->
             <section class="page hidden" id="page-investimentos">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-chart-line"></i> Investimentos</h2><p>Aportes e reserva de emergência.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h3>Novo aporte</h3>
                     <p style="color:var(--gray);font-size:13px;margin-top:5px;margin-bottom:10px;">
@@ -404,6 +412,7 @@
 
             <!-- METAS -->
             <section class="page hidden" id="page-metas">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-bullseye"></i> Metas</h2><p>Acompanhe quanto falta para cada objetivo.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h3>Nova meta</h3>
                     <form id="formMeta" class="form-gasto">
@@ -421,6 +430,7 @@
 
             <!-- RELATÓRIOS -->
             <section class="page hidden" id="page-graficos">
+                <div class="page-cabecalho"><h2><i class="fa-solid fa-chart-bar"></i> Relatórios</h2><p>Feche o mês, compare períodos e veja os gráficos.</p></div>
                 <div class="card" style="margin-bottom:25px;">
                     <h2>Central de Relatórios</h2>
                     <br>
