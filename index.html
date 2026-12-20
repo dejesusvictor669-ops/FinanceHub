@@ -105,47 +105,47 @@
             <nav>
                 <a class="active" data-page="visao-geral">
                     <i class="fa-solid fa-house"></i>
-                    Visão Geral
+                    <span class="nav-txt">Visão Geral</span>
                 </a>
                 <a data-page="entradas">
                     <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                    Entradas
+                    <span class="nav-txt">Entradas</span>
                 </a>
                 <a data-page="compras">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Lista de Compras
+                    <span class="nav-txt">Lista de Compras</span>
                 </a>
                 <a data-page="gastos">
                     <i class="fa-solid fa-money-bill-wave"></i>
-                    Gastos
+                    <span class="nav-txt">Gastos</span>
                 </a>
                 <a data-page="cartoes">
                     <i class="fa-solid fa-credit-card"></i>
-                    Cartões
+                    <span class="nav-txt">Cartões</span>
                 </a>
                 <a data-page="investimentos">
                     <i class="fa-solid fa-chart-line"></i>
-                    Investimentos
+                    <span class="nav-txt">Investimentos</span>
                 </a>
                 <a data-page="metas">
                     <i class="fa-solid fa-bullseye"></i>
-                    Metas
+                    <span class="nav-txt">Metas</span>
                 </a>
                 <a data-page="graficos">
                     <i class="fa-solid fa-chart-bar"></i>
-                    Relatórios
+                    <span class="nav-txt">Relatórios</span>
                 </a>
                 <a data-page="atalhos">
                     <i class="fa-solid fa-bolt"></i>
-                    Atalhos
+                    <span class="nav-txt">Atalhos</span>
                 </a>
                 <a data-page="privacidade">
                     <i class="fa-solid fa-user-shield"></i>
-                    Privacidade
+                    <span class="nav-txt">Privacidade</span>
                 </a>
                 <a data-page="doacao">
                     <i class="fa-solid fa-heart"></i>
-                    Apoiar
+                    <span class="nav-txt">Apoiar</span>
                 </a>
             </nav>
 
@@ -159,7 +159,7 @@
 
                 <a id="botaoSair" class="botao-sair">
                     <i class="fa-solid fa-right-from-bracket"></i>
-                    Sair
+                    <span class="nav-txt">Sair</span>
                 </a>
             </div>
 
@@ -179,48 +179,96 @@
 
             <!-- VISÃO GERAL -->
             <section class="page" id="page-visao-geral">
-                <div class="acoes-rapidas" aria-label="Ações rápidas">
-                    <button type="button" class="acao-rapida" data-ir="gastos" data-foco="gastoDescricao"><i class="fa-solid fa-receipt"></i>Novo gasto</button>
-                    <button type="button" class="acao-rapida" data-ir="entradas" data-foco="rendaDescricao"><i class="fa-solid fa-sack-dollar"></i>Nova renda</button>
-                    <button type="button" class="acao-rapida" data-ir="cartoes" data-foco="cartaoDescricao"><i class="fa-solid fa-credit-card"></i>Compra no cartão</button>
-                    <button type="button" class="acao-rapida" data-ir="investimentos" data-foco="investDescricao"><i class="fa-solid fa-seedling"></i>Novo aporte</button>
-                    <button type="button" class="acao-rapida" data-ir="metas" data-foco="metaNome"><i class="fa-solid fa-bullseye"></i>Nova meta</button>
-                    <button type="button" class="acao-rapida" data-ir="compras" data-foco="nomeLista"><i class="fa-solid fa-cart-shopping"></i>Lista de compras</button>
-                </div>
-                <section class="cards">
-                    <div class="card green card-link" data-destino="menu:saldo" role="button" tabindex="0" aria-label="Saldo disponível">
+
+                <!-- SALDO: aparece uma única vez, com destaque principal -->
+                <section class="saldo-hero card-link" data-destino="menu:saldo" role="button" tabindex="0" aria-label="Saldo disponível. Abrir opções">
+                    <div class="saldo-hero-topo">
+                        <span class="saldo-rotulo"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Saldo disponível</span>
                         <i class="fa-solid fa-arrow-right card-seta" aria-hidden="true"></i>
-                        <h3><span class="card-icon"><i class="fa-solid fa-wallet"></i></span>Saldo disponível</h3>
-                        <h2 id="saldo"></h2>
                     </div>
-                    <div class="card blue card-link" data-destino="investimentos" role="button" tabindex="0" aria-label="Investimentos">
-                        <i class="fa-solid fa-arrow-right card-seta" aria-hidden="true"></i>
-                        <h3><span class="card-icon"><i class="fa-solid fa-chart-line"></i></span>Investimentos</h3>
-                        <h2 id="investimentos"></h2>
-                    </div>
-                    <div class="card card-link" data-destino="investimentos" role="button" tabindex="0" aria-label="Reserva de emergência">
-                        <i class="fa-solid fa-arrow-right card-seta" aria-hidden="true"></i>
-                        <h3><span class="card-icon"><i class="fa-solid fa-shield-halved"></i></span>Reserva de emergência</h3>
-                        <h2 id="reserva"></h2>
-                        <div class="progress">
-                            <span id="barraReserva"></span>
-                        </div>
-                    </div>
-                    <div class="card red card-link" data-destino="menu:lazer" role="button" tabindex="0" aria-label="Lazer restante">
-                        <i class="fa-solid fa-arrow-right card-seta" aria-hidden="true"></i>
-                        <h3><span class="card-icon"><i class="fa-solid fa-champagne-glasses"></i></span>Lazer restante</h3>
-                        <h2 id="lazer"></h2>
-                    </div>
+                    <h2 id="saldo" class="saldo-valor"></h2>
+                    <dl class="saldo-equacao">
+                        <div><dt>Receitas</dt><dd id="kpiReceitas" class="pos"></dd></div>
+                        <div><dt>Despesas</dt><dd id="kpiDespesas" class="neg"></dd></div>
+                        <div><dt>Aportes</dt><dd id="kpiAportes"></dd></div>
+                    </dl>
                 </section>
 
-                <div class="card" style="margin-top:25px;">
-                    <h3>Resumo do mês</h3>
-                    <ul class="lista-itens" id="resumoMes"></ul>
+                <!-- AÇÕES PRINCIPAIS -->
+                <div class="acoes-principais" aria-label="Ações principais">
+                    <button type="button" class="acao-rapida acao-principal" data-ir="gastos" data-foco="gastoDescricao"><i class="fa-solid fa-receipt"></i>Novo gasto</button>
+                    <button type="button" class="acao-rapida acao-principal" data-ir="entradas" data-foco="rendaDescricao"><i class="fa-solid fa-sack-dollar"></i>Nova renda</button>
+                    <button type="button" class="acao-rapida acao-principal" data-ir="cartoes" data-foco="cartaoDescricao"><i class="fa-solid fa-credit-card"></i>Compra no cartão</button>
+                    <details class="acoes-mais">
+                        <summary class="acao-mais-resumo"><i class="fa-solid fa-ellipsis"></i><span>Mais</span></summary>
+                        <div class="acoes-mais-menu">
+                            <button type="button" class="acao-rapida acao-mais-item" data-ir="investimentos" data-foco="investDescricao"><i class="fa-solid fa-seedling"></i>Novo aporte</button>
+                            <button type="button" class="acao-rapida acao-mais-item" data-ir="metas" data-foco="metaNome"><i class="fa-solid fa-bullseye"></i>Nova meta</button>
+                            <button type="button" class="acao-rapida acao-mais-item" data-ir="compras" data-foco="nomeLista"><i class="fa-solid fa-cart-shopping"></i>Lista de compras</button>
+                        </div>
+                    </details>
                 </div>
 
-                <div class="card" style="margin-top:25px;">
-                    <h3>Metas em andamento</h3>
-                    <ul id="listaMetasResumo" class="lista-itens"></ul>
+                <div class="dash-grid">
+
+                    <!-- RESERVAS E CARTÕES (uma área só) -->
+                    <section class="painel painel-contas" aria-labelledby="tituloContas">
+                        <h3 class="painel-titulo" id="tituloContas">Reservas e cartões</h3>
+                        <div class="tiles">
+                            <div class="tile card-link" data-destino="investimentos" role="button" tabindex="0" aria-label="Investimentos">
+                                <span class="tile-rotulo"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Investimentos</span>
+                                <strong id="investimentos" class="tile-valor"></strong>
+                            </div>
+                            <div class="tile card-link" data-destino="investimentos" role="button" tabindex="0" aria-label="Reserva de emergência">
+                                <span class="tile-rotulo"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Reserva de emergência</span>
+                                <strong id="reserva" class="tile-valor"></strong>
+                                <div class="progress"><span id="barraReserva"></span></div>
+                                <small id="reservaMeta" class="tile-nota"></small>
+                            </div>
+                            <div class="tile card-link" data-destino="menu:lazer" role="button" tabindex="0" aria-label="Lazer restante">
+                                <span class="tile-rotulo"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i> Lazer restante</span>
+                                <strong id="lazer" class="tile-valor"></strong>
+                                <small id="lazerNota" class="tile-nota"></small>
+                            </div>
+                        </div>
+
+                        <div class="cartoes-cabecalho">
+                            <h4>Cartões</h4>
+                            <button type="button" class="link-acao" data-ir="cartoes">Ver todos <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div id="resumoCartoes" class="cartoes-faixa" aria-live="polite"></div>
+                    </section>
+
+                    <!-- CATEGORIAS -->
+                    <section class="painel painel-categorias" aria-labelledby="tituloCategorias">
+                        <h3 class="painel-titulo" id="tituloCategorias">Gastos por categoria</h3>
+                        <div id="categoriasGasto" class="categorias" aria-live="polite"></div>
+                    </section>
+
+                    <!-- GRÁFICO -->
+                    <section class="painel painel-grafico" aria-labelledby="tituloGrafico">
+                        <div class="painel-cabecalho">
+                            <h3 class="painel-titulo" id="tituloGrafico">Gastos por mês</h3>
+                            <span class="chip" id="periodoGrafico"></span>
+                        </div>
+                        <div class="grafico-caixa">
+                            <canvas id="graficoDashboard" role="img" aria-label="Gráfico de gastos por mês"></canvas>
+                        </div>
+                        <button type="button" class="link-acao" data-ir="graficos">Abrir relatórios <i class="fa-solid fa-arrow-right"></i></button>
+                    </section>
+
+                    <!-- METAS -->
+                    <section class="painel painel-metas" aria-labelledby="tituloMetas">
+                        <h3 class="painel-titulo" id="tituloMetas">Metas em andamento</h3>
+                        <ul id="listaMetasResumo" class="lista-itens"></ul>
+                    </section>
+
+                    <!-- DETALHAMENTO -->
+                    <section class="painel painel-resumo" aria-labelledby="tituloResumo">
+                        <h3 class="painel-titulo" id="tituloResumo">Detalhamento do mês</h3>
+                        <ul class="lista-itens" id="resumoMes"></ul>
+                    </section>
+
                 </div>
             </section>
 
@@ -522,6 +570,15 @@
             </section>
 
         </main>
+
+        <!-- BARRA INFERIOR (celular) -->
+        <div class="barra-inferior" id="barraInferior" role="navigation" aria-label="Navegação principal">
+            <button type="button" data-page="visao-geral" class="active"><i class="fa-solid fa-house"></i><span>Início</span></button>
+            <button type="button" data-page="gastos"><i class="fa-solid fa-money-bill-wave"></i><span>Gastos</span></button>
+            <button type="button" data-page="cartoes"><i class="fa-solid fa-credit-card"></i><span>Cartões</span></button>
+            <button type="button" data-page="graficos"><i class="fa-solid fa-chart-bar"></i><span>Relatórios</span></button>
+            <button type="button" id="botaoMais" aria-haspopup="dialog"><i class="fa-solid fa-ellipsis"></i><span>Mais</span></button>
+        </div>
     </div>
 
     <script src="assets/chart.umd.min.js"></script>

@@ -56,11 +56,14 @@ function renderizarGraficoMensal(dados) {
         },
         options: {
             responsive: true,
-            plugins: { legend: { labels: { color: coresGrafico().texto } } },
+            plugins: {
+                legend: { labels: { color: coresGrafico().texto } },
+                tooltip: { callbacks: { label: (c) => " " + formatarMoeda(c.raw) } }
+            },
             scales: {
                 x: { ticks: { color: coresGrafico().suave }, grid: { color: coresGrafico().grade } },
                 y: {
-                    ticks: { color: coresGrafico().suave, callback: (v) => "R$ " + v.toFixed(0) },
+                    ticks: { color: coresGrafico().suave, callback: (v) => formatarMoeda(v) },
                     grid: { color: coresGrafico().grade }
                 }
             }
@@ -115,6 +118,113 @@ function renderizarGraficoCategoria(dados) {
                             return ` R$ ${ctx.raw.toFixed(2)} (${pct}%)`;
                         }
                     }
+                }
+            }
+        }
+    });
+}
+
+// ======================================
+// GRÁFICO DA VISÃO GERAL — últimos 6 meses
+// ======================================
+
+let graficoDashboardInstance = null;
+
+function gastosPorMesDados(dados) {
+    const porMes = {};
+    (dados.gastos || []).forEach((g) => {
+        if (!g.data) return;
+        const mes = g.data.substring(0, 7);
+        porMes[mes] = (porMes[mes] || 0) + (Number(g.valor) || 0);
+    });
+    (dados.cartoes || []).forEach((c) => {
+        if (!c.data) return;
+        const mes = c.data.substring(0, 7);
+        const p = calcularParcelasCartao(c);
+        if (p.parcelasPagas > 0 && p.parcelasRestantes > 0) {
+            porMes[mes] = (porMes[mes] || 0) + p.valorParcela;
+        }
+    });
+    return porMes;
+}
+
+function renderizarGraficoDashboard(dados) {
+    const canvas = document.getElementById("graficoDashboard");
+    const caixa = canvas?.parentElement;
+    const chip = document.getElementById("periodoGrafico");
+    if (!canvas || !caixa || typeof Chart === "undefined") return;
+
+    const nomes = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    const porMes = gastosPorMesDados(dados);
+
+    // últimos 6 meses, incluindo o atual (meses sem gasto aparecem zerados)
+    const hoje = new Date();
+    const meses = [];
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+        meses.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+    }
+    const valores = meses.map((m) => porMes[m] || 0);
+    const labels = meses.map((m) => {
+        const [a, mm] = m.split("-");
+        return nomes[parseInt(mm, 10) - 1] + "/" + a.substring(2);
+    });
+
+    if (chip) chip.textContent = labels[0] + " – " + labels[labels.length - 1];
+
+    caixa.querySelector(".vazio")?.remove();
+    const temDados = valores.some((v) => v > 0);
+    if (!temDados) {
+        if (graficoDashboardInstance) { graficoDashboardInstance.destroy(); graficoDashboardInstance = null; }
+        canvas.style.display = "none";
+        caixa.insertAdjacentHTML("beforeend", `
+            <div class="vazio">
+                <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                <p>Ainda não há gastos nos últimos 6 meses.</p>
+            </div>`);
+        return;
+    }
+    canvas.style.display = "";
+
+    const cores = coresGrafico();
+    const estilo = getComputedStyle(document.documentElement);
+    const primaria = estilo.getPropertyValue("--primary").trim() || "#2F7BFF";
+    const ultimo = valores.length - 1;
+
+    if (graficoDashboardInstance) graficoDashboardInstance.destroy();
+    graficoDashboardInstance = new Chart(canvas.getContext("2d"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{
+                label: "Gastos + parcelas (R$)",
+                data: valores,
+                // mês atual em destaque, os demais mais discretos
+                backgroundColor: valores.map((_, i) => i === ultimo ? primaria : primaria + "66"),
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 44
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 500 },
+            plugins: {
+                legend: { display: true, labels: { color: cores.texto, boxWidth: 12, boxHeight: 12, usePointStyle: true, pointStyle: "rectRounded" } },
+                tooltip: {
+                    callbacks: {
+                        title: (it) => it[0].label,
+                        label: (c) => " " + formatarMoeda(c.raw)
+                    }
+                }
+            },
+            scales: {
+                x: { ticks: { color: cores.suave, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: cores.suave, maxTicksLimit: 5, callback: (v) => formatarMoeda(v) },
+                    grid: { color: cores.grade }
                 }
             }
         }

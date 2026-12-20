@@ -40,46 +40,155 @@ async function calcularTotais() {
     };
 }
 
+const CATEGORIAS_ROTULO = {
+    moradia: "Moradia", contas: "Contas", mercado: "Mercado",
+    lazer: "Lazer", cartao: "Cartão", outros: "Outros"
+};
+const CATEGORIAS_ICONE = {
+    moradia: "fa-house", contas: "fa-file-invoice-dollar", mercado: "fa-basket-shopping",
+    lazer: "fa-champagne-glasses", cartao: "fa-credit-card", outros: "fa-ellipsis"
+};
+
 async function renderizarDashboard() {
-    const t = await calcularTotais();
+    try {
+        const t = await calcularTotais();
 
-    document.getElementById("saldo").innerHTML = formatarMoeda(t.saldo);
-    document.getElementById("investimentos").innerHTML = formatarMoeda(t.totalInvestimentos);
-    document.getElementById("reserva").innerHTML = formatarMoeda(t.totalReserva);
+        document.getElementById("saldo").textContent = formatarMoeda(t.saldo);
+        document.getElementById("saldo").classList.toggle("negativo", t.saldo < 0);
+        document.getElementById("investimentos").textContent = formatarMoeda(t.totalInvestimentos);
+        document.getElementById("reserva").textContent = formatarMoeda(t.totalReserva);
 
-    const lazerEl = document.getElementById("lazer");
-    lazerEl.innerHTML = formatarMoeda(t.lazerRestante);
-    lazerEl.style.color = t.lazerRestante < 0 ? "var(--danger)" : "var(--text)";
+        // Receitas - Despesas - Aportes = Saldo
+        const despesas = t.gastosNormais + t.totalCartoesMensal + t.lazerOrcamento;
+        const aportes = t.totalInvestimentos + t.totalReserva;
+        document.getElementById("kpiReceitas").textContent = formatarMoeda(t.rendaTotal);
+        document.getElementById("kpiDespesas").textContent = formatarMoeda(despesas);
+        document.getElementById("kpiAportes").textContent = formatarMoeda(aportes);
 
-    const metaReserva = t.dados.metaReserva > 0 ? t.dados.metaReserva : 1;
-    const porcentagem = Math.min((t.totalReserva / metaReserva) * 100, 100);
-    document.getElementById("barraReserva").style.width = porcentagem + "%";
+        const lazerEl = document.getElementById("lazer");
+        lazerEl.textContent = formatarMoeda(t.lazerRestante);
+        lazerEl.classList.toggle("negativo", t.lazerRestante < 0);
+        const lazerNota = document.getElementById("lazerNota");
+        if (lazerNota) {
+            lazerNota.textContent = t.lazerOrcamento > 0
+                ? "de " + formatarMoeda(t.lazerOrcamento) + " no orçamento"
+                : "Defina um orçamento de lazer";
+        }
 
-    renderizarResumoMes(t);
-    preencherFormularioConfig(t.dados);
+        const metaReserva = t.dados.metaReserva > 0 ? t.dados.metaReserva : 0;
+        const porcentagem = metaReserva > 0 ? Math.min((t.totalReserva / metaReserva) * 100, 100) : 0;
+        document.getElementById("barraReserva").style.width = porcentagem + "%";
+        const notaReserva = document.getElementById("reservaMeta");
+        if (notaReserva) {
+            notaReserva.textContent = metaReserva > 0
+                ? porcentagem.toFixed(0) + "% da meta de " + formatarMoeda(metaReserva)
+                : "Defina uma meta de reserva";
+        }
+
+        renderizarResumoMes(t);
+        renderizarResumoCartoes(t.dados);
+        renderizarCategoriasGasto(t.dados);
+        if (typeof renderizarGraficoDashboard === "function") renderizarGraficoDashboard(t.dados);
+        preencherFormularioConfig(t.dados);
+    } catch (err) {
+        console.error("Erro ao montar o dashboard:", err);
+        if (typeof toastErro === "function") toastErro("Não consegui carregar o painel. Tente atualizar a página.");
+    }
 }
 
 function renderizarResumoMes(t) {
     const resumo = document.getElementById("resumoMes");
-    resumo.innerHTML = `
-        <li class="item-linha"><span><i class="fa-solid fa-briefcase"></i> Salário base</span><strong style="color:var(--success)">${formatarMoeda(t.dados.salario)}</strong></li>
-        <li class="item-linha"><span><i class="fa-solid fa-money-bill-wave"></i> Rendas extras</span><strong style="color:var(--success)">+ ${formatarMoeda(t.totalRendaExtra)}</strong></li>
-        <li class="item-linha" style="border-top:1px solid rgba(255,255,255,0.05);padding-top:12px;margin-top:4px;">
-            <span><i class="fa-solid fa-receipt"></i> Gastos lançados</span><strong style="color:var(--danger)">− ${formatarMoeda(t.gastosNormais)}</strong>
-        </li>
-        <li class="item-linha"><span><i class="fa-solid fa-credit-card"></i> Parcelas do cartão (mês)</span><strong style="color:var(--danger)">− ${formatarMoeda(t.totalCartoesMensal)}</strong></li>
-        <li class="item-linha"><span><i class="fa-solid fa-chart-line"></i> Investimentos registrados</span><strong style="color:var(--warning)">− ${formatarMoeda(t.totalInvestimentos)}</strong></li>
-        <li class="item-linha"><span><i class="fa-solid fa-shield-halved"></i> Reserva registrada</span><strong style="color:var(--warning)">− ${formatarMoeda(t.totalReserva)}</strong></li>
-        <li class="item-linha"><span><i class="fa-solid fa-champagne-glasses"></i> Orçamento de lazer</span><strong style="color:var(--warning)">− ${formatarMoeda(t.lazerOrcamento)}</strong></li>
-        <li class="item-linha" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;margin-top:4px;">
-            <span><strong><i class="fa-solid fa-wallet"></i> Saldo disponível</strong></span>
-            <strong style="color:${t.saldo >= 0 ? 'var(--success)' : 'var(--danger)'};font-size:18px;">${formatarMoeda(t.saldo)}</strong>
-        </li>
-        <li class="item-linha" style="margin-top:4px;">
-            <span><strong><i class="fa-solid fa-champagne-glasses"></i> Lazer restante</strong></span>
-            <strong style="color:${t.lazerRestante >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatarMoeda(t.lazerRestante)}</strong>
-        </li>
-    `;
+    const linha = (icone, rotulo, valor, classe) =>
+        `<li class="item-linha"><span><i class="fa-solid ${icone}"></i> ${rotulo}</span><strong class="${classe}">${valor}</strong></li>`;
+    resumo.innerHTML =
+        linha("fa-briefcase", "Salário base", formatarMoeda(t.dados.salario), "pos") +
+        linha("fa-money-bill-wave", "Rendas extras", "+ " + formatarMoeda(t.totalRendaExtra), "pos") +
+        linha("fa-receipt", "Gastos lançados", "− " + formatarMoeda(t.gastosNormais), "neg") +
+        linha("fa-credit-card", "Parcelas do cartão (mês)", "− " + formatarMoeda(t.totalCartoesMensal), "neg") +
+        linha("fa-champagne-glasses", "Orçamento de lazer", "− " + formatarMoeda(t.lazerOrcamento), "neu") +
+        linha("fa-chart-line", "Investimentos registrados", "− " + formatarMoeda(t.totalInvestimentos), "neu") +
+        linha("fa-shield-halved", "Reserva registrada", "− " + formatarMoeda(t.totalReserva), "neu");
+}
+
+// Cartões agrupados pelo nome do cartão (só dados que já existem)
+function renderizarResumoCartoes(dados) {
+    const area = document.getElementById("resumoCartoes");
+    if (!area) return;
+
+    const grupos = {};
+    (dados.cartoes || []).forEach((c) => {
+        const nome = String(c.nome || "Cartão").trim() || "Cartão";
+        const g = grupos[nome] || (grupos[nome] = { nome, fatura: 0, ativas: 0, comprometido: 0 });
+        const p = calcularParcelasCartao(c);
+        if (p.parcelasRestantes > 0) {
+            g.fatura += p.valorParcela;
+            g.ativas += 1;
+            g.comprometido += p.valorParcela * p.parcelasRestantes;
+        }
+    });
+
+    const lista = Object.values(grupos);
+    if (lista.length === 0) {
+        area.innerHTML = `
+            <div class="vazio">
+                <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
+                <p>Nenhuma compra no cartão ainda.</p>
+                <button type="button" class="link-acao" data-ir="cartoes" data-foco="cartaoDescricao">Registrar compra <i class="fa-solid fa-arrow-right"></i></button>
+            </div>`;
+        return;
+    }
+
+    area.innerHTML = lista.map((g) => `
+        <article class="cartao-resumo">
+            <div class="cartao-topo">
+                <span class="cartao-nome"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> ${sanitizar(g.nome)}</span>
+                <span class="chip">${g.ativas} ${g.ativas === 1 ? "compra ativa" : "compras ativas"}</span>
+            </div>
+            <dl>
+                <div><dt>Fatura do mês</dt><dd>${formatarMoeda(g.fatura)}</dd></div>
+                <div><dt>Ainda a pagar</dt><dd>${formatarMoeda(g.comprometido)}</dd></div>
+            </dl>
+        </article>`).join("");
+}
+
+// Uma linha por categoria: valor, % do total e barra de progresso
+function renderizarCategoriasGasto(dados) {
+    const area = document.getElementById("categoriasGasto");
+    if (!area) return;
+
+    const totais = {};
+    (dados.gastos || []).forEach((g) => {
+        const k = String(g.categoria || "outros").toLowerCase();
+        totais[k] = (totais[k] || 0) + (Number(g.valor) || 0);
+    });
+    const entradas = Object.entries(totais).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const total = entradas.reduce((s, [, v]) => s + v, 0);
+
+    if (entradas.length === 0) {
+        area.innerHTML = `
+            <div class="vazio">
+                <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                <p>Quando você lançar gastos, eles aparecem aqui por categoria.</p>
+                <button type="button" class="link-acao" data-ir="gastos" data-foco="gastoDescricao">Lançar gasto <i class="fa-solid fa-arrow-right"></i></button>
+            </div>`;
+        return;
+    }
+
+    area.innerHTML = entradas.map(([k, v]) => {
+        const pct = total > 0 ? (v / total) * 100 : 0;
+        const rotulo = CATEGORIAS_ROTULO[k] || sanitizar(k.charAt(0).toUpperCase() + k.slice(1));
+        const icone = CATEGORIAS_ICONE[k] || "fa-tag";
+        return `
+        <div class="categoria">
+            <div class="categoria-topo">
+                <span class="categoria-nome"><i class="fa-solid ${icone}" aria-hidden="true"></i> ${rotulo}</span>
+                <span class="categoria-valor">${formatarMoeda(v)} <small>${pct.toFixed(0)}%</small></span>
+            </div>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}" aria-label="${rotulo}: ${pct.toFixed(0)}% do total">
+                <span style="width:${pct.toFixed(1)}%"></span>
+            </div>
+        </div>`;
+    }).join("");
 }
 
 function preencherFormularioConfig(dados) {
@@ -216,7 +325,18 @@ function iniciarCardsInterativos() {
 
     // Ações rápidas
     document.querySelectorAll(".acao-rapida").forEach((b) => {
-        b.addEventListener("click", () => irParaPagina(b.dataset.ir, b.dataset.foco));
+        b.addEventListener("click", () => {
+            b.closest("details")?.removeAttribute("open");
+            irParaPagina(b.dataset.ir, b.dataset.foco);
+        });
+    });
+    // links de ação (inclusive os criados dinamicamente, como "Registrar compra")
+    document.addEventListener("click", (e) => {
+        const l = e.target.closest?.(".link-acao[data-ir]");
+        if (l) irParaPagina(l.dataset.ir, l.dataset.foco);
+        // fecha o menu "Mais" ao clicar fora
+        const aberto = document.querySelector(".acoes-mais[open]");
+        if (aberto && !aberto.contains(e.target)) aberto.removeAttribute("open");
     });
 
     // Esc fecha o seletor

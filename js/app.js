@@ -150,6 +150,16 @@ function mostrarPagina(nomePagina) {
     const linkAtivo = document.querySelector(`nav a[data-page="${nomePagina}"]`);
     if (linkAtivo) linkAtivo.classList.add("active");
 
+    // barra inferior do celular (rotas fora dela acendem o botão "Mais")
+    const itensBarra = document.querySelectorAll("#barraInferior [data-page]");
+    let achouNaBarra = false;
+    itensBarra.forEach((b) => {
+        const ativo = b.getAttribute("data-page") === nomePagina;
+        b.classList.toggle("active", ativo);
+        if (ativo) { b.setAttribute("aria-current", "page"); achouNaBarra = true; } else b.removeAttribute("aria-current");
+    });
+    document.getElementById("botaoMais")?.classList.toggle("active", !achouNaBarra);
+
     setTimeout(async () => {
         if (nomePagina === "visao-geral") await renderizarDashboard();
         if (nomePagina === "gastos") await renderizarGastos();
@@ -176,6 +186,15 @@ links.forEach((link) => {
         fecharMenu();
     });
 });
+
+// Barra inferior (celular): rotas principais + "Mais" abre o menu completo
+document.querySelectorAll("#barraInferior [data-page]").forEach((b) => {
+    b.addEventListener("click", () => {
+        mostrarPagina(b.getAttribute("data-page"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+});
+document.getElementById("botaoMais")?.addEventListener("click", () => abrirMenu());
 
 // ======================================
 // GASTOS RECORRENTES
