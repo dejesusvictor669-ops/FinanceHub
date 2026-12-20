@@ -272,34 +272,76 @@ header p { font-size: var(--fs-sm); margin-top: 0; }
     .painel-resumo .lista-itens { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); }
 }
 
-/* ---------- Navegação compacta (desktop): ícones, expande ao passar o mouse ---------- */
+/* ---------- Menu no topo (desktop) ---------- */
 .barra-inferior { display: none; }
 
 @media (min-width: 901px) {
+    :root { --topbar: 64px; }
     .sidebar {
         position: fixed;
-        inset: 0 auto 0 0;
+        inset: 0 0 auto 0;
         z-index: 200;
-        width: var(--nav-rail);
-        padding: var(--space-5) var(--space-3);
-        overflow: hidden;
-        transition: width .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s;
+        width: auto;
+        height: var(--topbar);
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-4);
+        padding: 0 var(--space-5);
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-strong);
+        box-shadow: var(--elev-1);
         background: var(--glass-strong);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        backdrop-filter: blur(24px) saturate(180%);
     }
-    .sidebar:hover, .sidebar:focus-within { width: var(--nav-open); box-shadow: var(--elev-2); }
-    .content { margin-left: var(--nav-rail); }
+    .logo { margin: 0; padding: 0; border: 0; flex: none; }
+    nav { order: 1; flex: 1; flex-direction: row; align-items: center; gap: var(--space-1); overflow: visible; min-width: 0; }
+    nav a { padding: var(--space-2) var(--space-3); gap: var(--space-2); font-size: var(--fs-sm); border-radius: var(--radius-md); flex: none; }
+    nav a:hover { transform: translateY(-1px); }
+    /* telas médias: só o item ativo mostra o texto (os outros têm dica ao passar o mouse) */
+    nav a:not(.active) .nav-txt { display: none; }
+    #seletorPerfil { order: 2; position: relative; flex: none; }
+    .sidebar-bottom { order: 3; margin: 0; padding: 0; border: 0; gap: var(--space-2); flex: none; }
+    .botao-sair { flex: none; padding: var(--space-2) var(--space-3); }
+    .botao-sair .nav-txt { display: none; }
+    .content { margin: var(--topbar) 0 0; max-width: none; padding: var(--space-5) var(--space-6) var(--space-7); }
+    .content > * { max-width: 1480px; margin-left: auto; margin-right: auto; }
 
-    nav { order: 1; }
-    #seletorPerfil { order: 2; margin-top: var(--space-3); }
-    .sidebar-bottom { order: 3; }
-
-    .nav-txt { white-space: nowrap; transition: opacity .2s; }
-    .sidebar:not(:hover):not(:focus-within) .nav-txt { opacity: 0; }
-    .sidebar:not(:hover):not(:focus-within) #seletorPerfil { display: none; }
-    .sidebar:not(:hover):not(:focus-within) .logo-text { font-size: 0; }
-    .sidebar:not(:hover):not(:focus-within) .logo-text::before { content: "R+"; font-size: 22px; }
-    .sidebar:not(:hover):not(:focus-within) .sidebar-bottom { flex-direction: column; align-items: center; }
-    .sidebar:not(:hover):not(:focus-within) .botao-sair { flex: none; width: 40px; height: 40px; padding: 0; justify-content: center; }
+    /* Perfis: botão compacto com lista suspensa */
+    #seletorPerfil::before {
+        content: "Perfis";
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 var(--space-3);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--gray);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #seletorPerfil > div {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + var(--space-1));
+        width: 260px;
+        padding: var(--space-3) !important;
+        margin: 0 !important;
+        border: 1px solid var(--border-strong) !important;
+        border-radius: var(--radius-md);
+        background: var(--glass-strong);
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+        box-shadow: var(--elev-2);
+    }
+    #seletorPerfil:hover > div, #seletorPerfil:focus-within > div { display: block; }
+}
+@media (min-width: 1500px) {
+    nav a:not(.active) .nav-txt { display: inline; }
 }
 
 /* ---------- Tablet/celular: barra inferior fixa ---------- */
@@ -365,5 +407,5 @@ header p { font-size: var(--fs-sm); margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .saldo-hero, .tile, .acao-principal, .sidebar { transition: none; }
+    .saldo-hero, .tile, .acao-principal { transition: none; }
 }
