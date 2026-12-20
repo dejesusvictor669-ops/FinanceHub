@@ -53,7 +53,9 @@ function validarDados(dados) {
         nome: sanitizarTexto(c.nome, 50),
         valor: Math.abs(Number(c.valor) || 0),
         parcelas: Math.min(Math.max(Number(c.parcelas) || 1, 1), 360),
-        data: validarData(c.data)
+        data: validarData(c.data),
+        // meses (AAAA-MM) cuja parcela já foi marcada como paga
+        pagos: Array.isArray(c.pagos) ? c.pagos.filter(p => /^\d{4}-\d{2}$/.test(String(p))).slice(0, 360) : []
     }));
 
     if (!Array.isArray(dados.investimentos)) dados.investimentos = [];

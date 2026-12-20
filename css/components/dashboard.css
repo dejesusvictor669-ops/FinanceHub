@@ -409,3 +409,26 @@ header p { font-size: var(--fs-sm); margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
     .saldo-hero, .tile, .acao-principal { transition: none; }
 }
+
+/* ---------- Fatura paga ---------- */
+.btn-fatura {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font: 600 var(--fs-sm) var(--font);
+    cursor: pointer;
+    transition: transform .2s, background-color .2s, border-color .2s;
+}
+.btn-fatura:hover { border-color: var(--primary); }
+.btn-fatura:active { transform: scale(.97); }
+.btn-fatura:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn-fatura.paga { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.fatura-paga dd:first-of-type { color: var(--success); }

@@ -115,14 +115,16 @@ function renderizarResumoCartoes(dados) {
     const area = document.getElementById("resumoCartoes");
     if (!area) return;
 
+    const mesAtual = hojeISO().slice(0, 7);
     const grupos = {};
     (dados.cartoes || []).forEach((c) => {
         const nome = String(c.nome || "Cartão").trim() || "Cartão";
-        const g = grupos[nome] || (grupos[nome] = { nome, fatura: 0, ativas: 0, comprometido: 0 });
+        const g = grupos[nome] || (grupos[nome] = { nome, fatura: 0, ativas: 0, comprometido: 0, pagas: 0 });
         const p = calcularParcelasCartao(c);
         if (p.parcelasRestantes > 0) {
             g.fatura += p.valorParcela;
             g.ativas += 1;
+            if ((c.pagos || []).includes(mesAtual)) g.pagas += 1;
             g.comprometido += p.valorParcela * p.parcelasRestantes;
         }
     });
@@ -138,8 +140,13 @@ function renderizarResumoCartoes(dados) {
         return;
     }
 
-    area.innerHTML = lista.map((g) => `
-        <article class="cartao-resumo">
+    area.innerHTML = lista.map((g) => {
+        const paga = g.ativas > 0 && g.pagas === g.ativas;
+        const sinal = g.ativas === 0 ? "" : paga
+            ? `<button type="button" class="btn-fatura paga" data-cartao="${encodeURIComponent(g.nome)}" title="Desfazer" aria-label="Fatura paga, toque para desfazer"><i class="fa-solid fa-circle-check"></i> Paga</button>`
+            : `<button type="button" class="btn-fatura" data-cartao="${encodeURIComponent(g.nome)}"><i class="fa-regular fa-circle-check"></i> Marcar como paga</button>`;
+        return `
+        <article class="cartao-resumo${paga ? " fatura-paga" : ""}">
             <div class="cartao-topo">
                 <span class="cartao-nome"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> ${sanitizar(g.nome)}</span>
                 <span class="chip">${g.ativas} ${g.ativas === 1 ? "compra ativa" : "compras ativas"}</span>
@@ -148,8 +155,36 @@ function renderizarResumoCartoes(dados) {
                 <div><dt>Fatura do mês</dt><dd>${formatarMoeda(g.fatura)}</dd></div>
                 <div><dt>Ainda a pagar</dt><dd>${formatarMoeda(g.comprometido)}</dd></div>
             </dl>
-        </article>`).join("");
+            ${sinal}
+        </article>`;
+    }).join("");
 }
+
+// Marca/desmarca a fatura do mês. Só registra o pagamento: o saldo não muda.
+async function alternarFaturaPaga(nomeCartao) {
+    const dados = await carregarDados();
+    const mesAtual = hojeISO().slice(0, 7);
+    const ativas = dados.cartoes.filter((c) =>
+        (String(c.nome || "Cartão").trim() || "Cartão") === nomeCartao && calcularParcelasCartao(c).parcelasRestantes > 0);
+    if (ativas.length === 0) return;
+
+    const todasPagas = ativas.every((c) => (c.pagos || []).includes(mesAtual));
+    ativas.forEach((c) => {
+        const lista = new Set(c.pagos || []);
+        if (todasPagas) lista.delete(mesAtual); else lista.add(mesAtual);
+        c.pagos = [...lista];
+    });
+
+    const ok = await salvarDados(dados);
+    if (!ok) { toastErro("Não consegui salvar. Tente de novo."); return; }
+    renderizarResumoCartoes(await carregarDados());
+    toastSucesso(todasPagas ? "Pagamento desfeito." : "Fatura marcada como paga!");
+}
+
+document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".btn-fatura");
+    if (b) alternarFaturaPaga(decodeURIComponent(b.dataset.cartao));
+});
 
 // Uma linha por categoria: valor, % do total e barra de progresso
 function renderizarCategoriasGasto(dados) {
